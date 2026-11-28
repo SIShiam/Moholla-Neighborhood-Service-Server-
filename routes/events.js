@@ -61,8 +61,8 @@ eventsRouter.post(
     const doc = {
       ...data,
       creatorEmail: req.user.email,
-      creatorName: req.user.name,
-      creatorImage: req.user.image,
+      creatorName: req.user.name || "Volunteer",
+      creatorImage: req.user.image || "",
       participants: 0,
       createdAt: new Date(),
     };

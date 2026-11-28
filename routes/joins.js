@@ -15,10 +15,15 @@ joinsRouter.post(
     const event = eventId && (await db.collection("events").findOne({ _id: eventId }));
 
     if (!event) return res.status(404).json({ message: "We could not find that event." });
-    if (event.eventDate <= new Date()) {
+
+    const eventTime = new Date(event.eventDate).getTime();
+    if (eventTime <= Date.now()) {
       return res.status(400).json({ message: "This event has already taken place." });
     }
-    if (event.participants >= event.volunteersNeeded) {
+
+    const participants = Number(event.participants) || 0;
+    const needed = Number(event.volunteersNeeded) || 1;
+    if (participants >= needed) {
       return res.status(409).json({ message: "This event already has all the volunteers it needs." });
     }
 
@@ -27,8 +32,8 @@ joinsRouter.post(
         eventId,
         eventTitle: event.title,
         userEmail: req.user.email,
-        userName: req.user.name,
-        userImage: req.user.image,
+        userName: req.user.name || "Volunteer",
+        userImage: req.user.image || "",
         joinedAt: new Date(),
       });
     } catch (err) {
