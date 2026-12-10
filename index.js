@@ -10,10 +10,16 @@ const app = express();
 // CORS Configuration
 app.use(
   cors({
-    origin: [
-      "http://localhost:3000",
-      "https://moholla-client.vercel.app",
-    ],
+    origin: (origin, cb) => {
+      if (
+        !origin ||
+        /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin) ||
+        /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+      ) {
+        return cb(null, true);
+      }
+      return cb(null, false);
+    },
     credentials: true,
   })
 );
